@@ -15,6 +15,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Whatsapp } from "@/lib/icons";
+import { validateEmailFormat } from "@/lib/email-validation";
 
 const ACCENT = "#FFD166";
 const BG_GRADIENT =
@@ -22,6 +23,7 @@ const BG_GRADIENT =
 
 export default function Contact() {
   const [isLoading, setIsLoading] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
@@ -32,6 +34,14 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const emailCheck = validateEmailFormat(formData.email);
+    if (!emailCheck.valid) {
+      setEmailError(emailCheck.error);
+      toast.error(emailCheck.error);
+      return;
+    }
+    setEmailError(null);
     setIsLoading(true);
 
     try {
@@ -44,6 +54,12 @@ export default function Contact() {
       });
 
       if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        if (response.status === 400 && body?.error) {
+          setEmailError(body.error);
+          toast.error(body.error);
+          return;
+        }
         throw new Error("Failed to send message");
       }
 
@@ -66,6 +82,7 @@ export default function Contact() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target;
+    if (name === "email" && emailError) setEmailError(null);
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -191,15 +208,29 @@ export default function Contact() {
                     className="bg-[#23243a] border-gray-700 text-white placeholder:text-gray-500"
                   />
                 </div>
-                <Input
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Email Address"
-                  required
-                  className="bg-[#23243a] border-gray-700 text-white placeholder:text-gray-500"
-                />
+                <div className="space-y-1">
+                  <Input
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    onBlur={() => {
+                      if (!formData.email) return;
+                      const check = validateEmailFormat(formData.email);
+                      setEmailError(check.valid ? null : check.error);
+                    }}
+                    placeholder="Email Address"
+                    required
+                    aria-invalid={!!emailError}
+                    aria-describedby={emailError ? "email-error" : undefined}
+                    className="bg-[#23243a] border-gray-700 text-white placeholder:text-gray-500"
+                  />
+                  {emailError && (
+                    <p id="email-error" className="text-sm text-red-400">
+                      {emailError}
+                    </p>
+                  )}
+                </div>
                 <Input
                   name="subject"
                   value={formData.subject}
