@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Mail, Search } from "lucide-react";
+import { ArrowUpRight, Languages, Mail, Search } from "lucide-react";
 import {
   Command,
   CommandEmpty,
@@ -19,28 +19,35 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@ui-sdk/react/dialog";
-import { email, projects } from "./content";
+import { email, projects, projectTitle } from "./content";
+import { dictionaries, homePath, type Locale } from "./i18n";
 
 const linked = projects.filter((p) => p.url);
 
-export function CommandPalette() {
+export function CommandPalette({ locale }: { locale: Locale }) {
   const [open, setOpen] = useState(false);
+  const t = dictionaries[locale].palette;
+  const other: Locale = locale === "en" ? "fr" : "en";
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger shortcut="mod+k" className="dl-kbd" aria-label="Search or jump to">
+      <DialogTrigger shortcut="mod+k" className="dl-kbd" aria-label={t.trigger.replace("…", "")}>
         <Search aria-hidden="true" size={14} />
-        <span>Search or jump to…</span>
+        <span>{t.trigger}</span>
         <DialogShortcut className="dl-kbd-key" />
       </DialogTrigger>
       <DialogBackdrop className="dl-backdrop" />
       <DialogContent className="dl-palette">
-        <DialogTitle className="dl-sr">Command palette</DialogTitle>
+        <DialogTitle className="dl-sr">{t.title}</DialogTitle>
         <Command
           onAction={(value) => {
             setOpen(false);
             if (value === "email") {
               void navigator.clipboard?.writeText(email);
+              return;
+            }
+            if (value === "language") {
+              window.location.href = homePath[other];
               return;
             }
             const project = linked.find((p) => p.id === value);
@@ -54,31 +61,38 @@ export function CommandPalette() {
           <div className="dl-palette-input">
             <Search aria-hidden="true" size={16} />
             <CommandInput
-              aria-label="Search commands"
-              placeholder="Type a project or section…"
+              aria-label={t.inputLabel}
+              placeholder={t.placeholder}
             />
           </div>
-          <CommandEmpty className="dl-palette-empty">Nothing matches.</CommandEmpty>
+          <CommandEmpty className="dl-palette-empty">{t.empty}</CommandEmpty>
           <CommandList className="dl-palette-list">
             <CommandGroup>
-              <CommandGroupLabel>Projects</CommandGroupLabel>
+              <CommandGroupLabel>{t.projects}</CommandGroupLabel>
               {linked.map((p) => (
-                <CommandItem key={p.id} value={p.id} keywords={[p.title]}>
-                  <span>{p.title}</span>
+                <CommandItem key={p.id} value={p.id} keywords={[p.title, projectTitle(p, locale)]}>
+                  <span>{projectTitle(p, locale)}</span>
                   <ArrowUpRight aria-hidden="true" size={14} />
                 </CommandItem>
               ))}
             </CommandGroup>
             <CommandGroup>
-              <CommandGroupLabel>Go to</CommandGroupLabel>
-              <CommandItem value="work">Selected work</CommandItem>
-              <CommandItem value="contact">Contact</CommandItem>
+              <CommandGroupLabel>{t.goTo}</CommandGroupLabel>
+              <CommandItem value="work">{dictionaries[locale].work.title}</CommandItem>
+              <CommandItem value="contact">{dictionaries[locale].contact.label}</CommandItem>
             </CommandGroup>
             <CommandGroup>
-              <CommandGroupLabel>Actions</CommandGroupLabel>
-              <CommandItem value="email" keywords={["copy", "mail"]}>
-                <span>Copy email address</span>
+              <CommandGroupLabel>{t.actions}</CommandGroupLabel>
+              <CommandItem value="email" keywords={["copy", "mail", "copier", "courriel"]}>
+                <span>{t.copyEmail}</span>
                 <Mail aria-hidden="true" size={14} />
+              </CommandItem>
+              <CommandItem
+                value="language"
+                keywords={["language", "langue", "english", "français", "french", "anglais"]}
+              >
+                <span lang={other}>{t.switchLanguage}</span>
+                <Languages aria-hidden="true" size={14} />
               </CommandItem>
             </CommandGroup>
           </CommandList>

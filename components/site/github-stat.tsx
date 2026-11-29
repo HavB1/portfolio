@@ -2,11 +2,13 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
+import { dictionaries, type Locale } from "./i18n";
 
 const year = new Date().getFullYear();
 const bars = 24;
 
-export function GitHubStat() {
+export function GitHubStat({ locale }: { locale: Locale }) {
+  const t = dictionaries[locale].github;
   const trpc = useTRPC();
   const { data, isError } = useQuery(
     trpc.github.getContributions.queryOptions({ year }),
@@ -20,15 +22,15 @@ export function GitHubStat() {
 
   return (
     <>
-      <p className="dl-label">Contributions · {year}</p>
+      <p className="dl-label">{t.label} · {year}</p>
       <div>
         <p className="dl-num">
-          {data ? data.totalContributions.toLocaleString("en-US") : isError ? "—" : "…"}
+          {data ? data.totalContributions.toLocaleString(locale === "fr" ? "fr-CA" : "en-US") : isError ? "—" : "…"}
         </p>
         <div
           className="dl-spark"
           role="img"
-          aria-label={`Weekly GitHub contributions, last ${recent.length} weeks`}
+          aria-label={t.aria(recent.length)}
           data-loading={data ? undefined : ""}
         >
           {(data ? recent : Array.from({ length: bars }, () => 0)).map((n, i) => (

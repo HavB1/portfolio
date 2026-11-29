@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
+import { dictionaries, type Locale } from "./i18n";
 
 function montrealTime() {
   return new Date().toLocaleTimeString("en-GB", {
@@ -11,7 +12,7 @@ function montrealTime() {
   });
 }
 
-export function MontrealClock() {
+export function MontrealClock({ locale }: { locale: Locale }) {
   const [time, setTime] = useState<string | null>(null);
 
   useEffect(() => {
@@ -24,7 +25,7 @@ export function MontrealClock() {
     <Tooltip>
       <TooltipTrigger className="dl-time">{time ?? "--:--"}</TooltipTrigger>
       <TooltipContent className="dl-tip">
-        Eastern Time · replies within a day
+        {dictionaries[locale].clock.tip}
       </TooltipContent>
     </Tooltip>
   );

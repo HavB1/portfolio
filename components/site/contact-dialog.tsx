@@ -15,15 +15,18 @@ import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
 import { validateEmailFormat } from "@/lib/email-validation";
+import { dictionaries, type Locale } from "./i18n";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
 export function ContactDialog({
+  locale,
   trigger,
   triggerClassName,
   title,
   description,
 }: {
+  locale: Locale;
   trigger: string;
   triggerClassName?: string;
   title: string;
@@ -32,6 +35,7 @@ export function ContactDialog({
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [emailError, setEmailError] = useState<string | null>(null);
+  const t = dictionaries[locale].form;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,31 +88,31 @@ export function ContactDialog({
       <DialogBackdrop className="dl-backdrop" />
       <DialogContent className="dl-dialog">
         <DialogTitle className="dl-dialog-title">
-          {status === "sent" ? "Message sent" : title}
+          {status === "sent" ? t.sentTitle : title}
         </DialogTitle>
         <DialogDescription className="dl-dialog-desc">
           {status === "sent"
-            ? "Thanks. I'll get back to you within one working day."
+            ? t.sentDescription
             : description}
         </DialogDescription>
         {status === "sent" ? (
           <div className="dl-form-actions">
-            <DialogClose className="dl-btn dl-btn-primary">Done</DialogClose>
+            <DialogClose className="dl-btn dl-btn-primary">{t.done}</DialogClose>
           </div>
         ) : (
           <form className="dl-form" onSubmit={submit}>
             <div className="dl-form-row">
               <Field name="firstName">
-                <FieldLabel>First name</FieldLabel>
+                <FieldLabel>{t.firstName}</FieldLabel>
                 <Input autoComplete="given-name" required />
               </Field>
               <Field name="lastName">
-                <FieldLabel>Last name</FieldLabel>
+                <FieldLabel>{t.lastName}</FieldLabel>
                 <Input autoComplete="family-name" required />
               </Field>
             </div>
             <Field name="email">
-              <FieldLabel>Email</FieldLabel>
+              <FieldLabel>{t.email}</FieldLabel>
               <Input
                 type="email"
                 autoComplete="email"
@@ -129,22 +133,22 @@ export function ContactDialog({
               )}
             </Field>
             <Field name="message">
-              <FieldLabel>What are you building?</FieldLabel>
+              <FieldLabel>{t.message}</FieldLabel>
               <Textarea rows={4} required />
             </Field>
             {status === "error" && (
               <p role="alert" className="dl-form-error">
-                That didn&apos;t send. Try again, or email me directly.
+                {t.error}
               </p>
             )}
             <div className="dl-form-actions">
-              <DialogClose className="dl-btn">Cancel</DialogClose>
+              <DialogClose className="dl-btn">{t.cancel}</DialogClose>
               <Button
                 type="submit"
                 className="dl-btn dl-btn-primary"
                 disabled={status === "sending"}
               >
-                {status === "sending" ? "Sending…" : "Send"}
+                {status === "sending" ? t.sending : t.send}
               </Button>
             </div>
           </form>

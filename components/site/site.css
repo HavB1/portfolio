@@ -74,6 +74,8 @@
 .dl-btn:hover { border-color: var(--ui-input); }
 .dl-btn-primary { background: var(--accent); color: #0b0c0d; border-color: var(--accent); }
 .dl-btn-primary:hover { background: #d6fb6e; border-color: #d6fb6e; }
+.dl-lang { padding: 0 12px; font-family: var(--ui-font-mono); font-size: 12px; color: var(--ui-muted-foreground); }
+.dl-lang:hover { color: var(--ui-foreground); }
 
 .dl-palette { width: min(620px, calc(100vw - 32px)); margin-top: 12vh; padding: 0; border: 1px solid var(--ui-border); border-radius: 14px; background: var(--ui-background); box-shadow: var(--ui-shadow); overflow: hidden; }
 .dl-palette-input { display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--ui-border); color: var(--ui-muted-foreground); }
