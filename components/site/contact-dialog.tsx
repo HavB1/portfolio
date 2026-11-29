@@ -14,8 +14,8 @@ import {
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
-import { validateEmailFormat } from "@/lib/email-validation";
-import { dictionaries, type Locale } from "./i18n";
+import { validateEmailFormat, type EmailValidationError } from "@/lib/email-validation";
+import { dictionaries, emailErrorText, type Locale } from "./i18n";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -34,7 +34,7 @@ export function ContactDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
-  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<EmailValidationError | null>(null);
   const t = dictionaries[locale].form;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -42,7 +42,7 @@ export function ContactDialog({
     const form = new FormData(event.currentTarget);
     const emailCheck = validateEmailFormat(form.get("email"));
     if (!emailCheck.valid) {
-      setEmailError(emailCheck.error);
+      setEmailError(emailCheck);
       return;
     }
     setEmailError(null);
@@ -61,8 +61,8 @@ export function ContactDialog({
       });
       if (res.status === 400) {
         const body = await res.json().catch(() => null);
-        if (body?.error) {
-          setEmailError(body.error);
+        if (body?.code) {
+          setEmailError({ code: body.code, suggestion: body.suggestion });
           setStatus("idle");
           return;
         }
@@ -123,12 +123,12 @@ export function ContactDialog({
                 onBlur={(e) => {
                   if (!e.currentTarget.value) return;
                   const check = validateEmailFormat(e.currentTarget.value);
-                  setEmailError(check.valid ? null : check.error);
+                  setEmailError(check.valid ? null : check);
                 }}
               />
               {emailError && (
                 <p id="contact-email-error" role="alert" className="dl-form-error">
-                  {emailError}
+                  {emailErrorText(locale, emailError)}
                 </p>
               )}
             </Field>

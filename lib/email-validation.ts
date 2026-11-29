@@ -2,9 +2,28 @@
 // /api/contact route (server). Server-only checks (DNS/MX) live in
 // lib/email-validation.server.ts.
 
+// Errors are codes, not sentences: the UI turns them into text in the
+// visitor's language (see emailErrors in components/site/i18n.ts).
+export type EmailErrorCode =
+  | "required"
+  | "too_long"
+  | "invalid"
+  | "plus_alias"
+  | "invalid_domain"
+  | "typo"
+  | "disposable"
+  | "no_mx"
+  | "domain_not_found";
+
+export type EmailValidationError = {
+  code: EmailErrorCode;
+  /** Corrected address, only for "typo". */
+  suggestion?: string;
+};
+
 export type EmailValidationResult =
   | { valid: true; email: string }
-  | { valid: false; error: string };
+  | ({ valid: false } & EmailValidationError);
 
 // Local part: letters, digits, and single dots / underscores / hyphens between
 // them. Deliberately rejects "+" sub-addressing and other unusual characters
@@ -114,50 +133,41 @@ export function isDisposableDomain(domain: string): boolean {
  */
 export function validateEmailFormat(input: unknown): EmailValidationResult {
   if (typeof input !== "string") {
-    return { valid: false, error: "Please enter your email address." };
+    return { valid: false, code: "required" };
   }
 
   const email = input.trim().toLowerCase();
 
   if (!email) {
-    return { valid: false, error: "Please enter your email address." };
+    return { valid: false, code: "required" };
   }
   if (email.length > 254) {
-    return { valid: false, error: "That email address is too long." };
+    return { valid: false, code: "too_long" };
   }
 
   const parts = email.split("@");
   if (parts.length !== 2) {
-    return { valid: false, error: "Please enter a valid email address." };
+    return { valid: false, code: "invalid" };
   }
   const [local, domain] = parts;
 
   if (local.includes("+")) {
-    return {
-      valid: false,
-      error: "Email aliases with a \"+\" aren't accepted. Please use your main address.",
-    };
+    return { valid: false, code: "plus_alias" };
   }
   if (!local || local.length > 64 || !LOCAL_PART.test(local)) {
-    return { valid: false, error: "Please enter a valid email address." };
+    return { valid: false, code: "invalid" };
   }
   if (!domain || domain.length > 253 || !DOMAIN.test(domain)) {
-    return { valid: false, error: "Please enter a valid email domain." };
+    return { valid: false, code: "invalid_domain" };
   }
 
   const suggestion = DOMAIN_TYPOS[domain];
   if (suggestion) {
-    return {
-      valid: false,
-      error: `Did you mean ${local}@${suggestion}?`,
-    };
+    return { valid: false, code: "typo", suggestion: `${local}@${suggestion}` };
   }
 
   if (isDisposableDomain(domain)) {
-    return {
-      valid: false,
-      error: "Disposable email addresses aren't accepted. Please use a real address.",
-    };
+    return { valid: false, code: "disposable" };
   }
 
   return { valid: true, email };

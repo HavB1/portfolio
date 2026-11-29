@@ -1,3 +1,5 @@
+import type { EmailValidationError } from "@/lib/email-validation";
+
 export const locales = ["en", "fr"] as const;
 export type Locale = (typeof locales)[number];
 
@@ -68,6 +70,17 @@ const en = {
     cancel: "Cancel",
     sending: "Sending…",
     send: "Send",
+  },
+  emailErrors: {
+    required: "Enter your email address.",
+    too_long: "That email address is too long.",
+    invalid: "Enter a valid email address.",
+    plus_alias: 'Addresses with a "+" aren\'t accepted. Use your main address.',
+    invalid_domain: "That email domain isn't valid.",
+    typo: "Did you mean {suggestion}?",
+    disposable: "Disposable addresses aren't accepted. Use your real address.",
+    no_mx: "That domain can't receive email. Check the address.",
+    domain_not_found: "That domain doesn't exist. Check the address.",
   },
   palette: {
     trigger: "Search or jump to…",
@@ -153,6 +166,17 @@ const fr: Dictionary = {
     sending: "Envoi en cours…",
     send: "Envoyer",
   },
+  emailErrors: {
+    required: "Entrez votre adresse courriel.",
+    too_long: "Cette adresse courriel est trop longue.",
+    invalid: "Cette adresse courriel n'est pas valide.",
+    plus_alias: "Les adresses avec un « + » ne sont pas acceptées. Utilisez votre adresse principale.",
+    invalid_domain: "Le domaine de cette adresse n'est pas valide.",
+    typo: "Vouliez-vous plutôt dire {suggestion}?",
+    disposable: "Les adresses courriel jetables ne sont pas acceptées. Utilisez votre vraie adresse.",
+    no_mx: "Ce domaine ne peut pas recevoir de courriels. Vérifiez l'adresse.",
+    domain_not_found: "Ce domaine n'existe pas. Vérifiez l'adresse.",
+  },
   palette: {
     trigger: "Rechercher ou naviguer…",
     title: "Palette de commandes",
@@ -169,3 +193,10 @@ const fr: Dictionary = {
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { en, fr };
+
+export function emailErrorText(locale: Locale, error: EmailValidationError) {
+  return dictionaries[locale].emailErrors[error.code].replace(
+    "{suggestion}",
+    error.suggestion ?? "",
+  );
+}

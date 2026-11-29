@@ -18,7 +18,10 @@ export async function POST(req: Request) {
 
     const emailCheck = await validateEmail(email);
     if (!emailCheck.valid) {
-      return NextResponse.json({ error: emailCheck.error }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid email", code: emailCheck.code, suggestion: emailCheck.suggestion },
+        { status: 400 }
+      );
     }
 
     const data = await resend.emails.send({

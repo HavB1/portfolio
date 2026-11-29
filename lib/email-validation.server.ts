@@ -56,10 +56,7 @@ export async function validateEmail(
       (r) => r.exchange && r.exchange !== "."
     );
     if (usable.length === 0) {
-      return {
-        valid: false,
-        error: "That email domain can't receive email. Please check the address.",
-      };
+      return { valid: false, code: "no_mx" };
     }
   } catch (err) {
     const code = (err as NodeJS.ErrnoException)?.code;
@@ -67,10 +64,7 @@ export async function validateEmail(
       (code === "ENOTFOUND" || code === "ENODATA") &&
       (await resolverIsHealthy())
     ) {
-      return {
-        valid: false,
-        error: "That email domain doesn't exist. Please check the address.",
-      };
+      return { valid: false, code: "domain_not_found" };
     }
     // Timeouts / resolver outages: don't block a legitimate sender because
     // our DNS had a hiccup. The format + disposable checks already passed.
