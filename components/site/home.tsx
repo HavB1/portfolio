@@ -1,4 +1,3 @@
-import Image from "next/image";
 import { CommandPalette } from "@/components/site/command-palette";
 import { ContactDialog } from "@/components/site/contact-dialog";
 import { email, links, projects, projectTitle } from "@/components/site/content";
@@ -6,6 +5,7 @@ import { GitHubStat } from "@/components/site/github-stat";
 import { dictionaries, homePath, type Locale } from "@/components/site/i18n";
 import { MontrealClock } from "@/components/site/montreal-clock";
 import { NowBuilding } from "@/components/site/now-building";
+import { StickyScrollCards } from "@/components/ui/sticky-scroll-cards-section";
 import "@/components/site/site.css";
 
 export function Home({ locale }: { locale: Locale }) {
@@ -73,41 +73,18 @@ export function Home({ locale }: { locale: Locale }) {
 
           <section id="work" aria-labelledby="work-h">
             <h2 id="work-h" className="dl-h2">{t.work.title}</h2>
-            <ul className="dl-grid">
-              {projects.map((p) => {
-                const body = (
-                  <>
-                    <div className="dl-shot">
-                      <Image
-                        src={p.image}
-                        alt=""
-                        fill
-                        sizes="(max-width: 860px) 100vw, 50vw"
-                      />
-                    </div>
-                    <div className="dl-card-body">
-                      <p className="dl-card-meta">
-                        {p.client ? `${t.work.client} · ${p.client}` : t.work.product}
-                        {p.private && ` · ${t.work.private}`}
-                      </p>
-                      <h3>{projectTitle(p, locale)}</h3>
-                      <p>{p.blurb[locale]}</p>
-                    </div>
-                  </>
-                );
-                return (
-                  <li key={p.id}>
-                    {p.url ? (
-                      <a href={p.url} target="_blank" rel="noreferrer" className="dl-card">
-                        {body}
-                      </a>
-                    ) : (
-                      <div className="dl-card">{body}</div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <StickyScrollCards
+              items={projects.map((p) => ({
+                id: p.id,
+                title: projectTitle(p, locale),
+                description: p.blurb[locale],
+                image: p.image,
+                href: p.url,
+                eyebrow:
+                  (p.client ? `${t.work.client} · ${p.client}` : t.work.product) +
+                  (p.private ? ` · ${t.work.private}` : ""),
+              }))}
+            />
           </section>
 
           <section id="contact" className="dl-contact" aria-labelledby="contact-h">
