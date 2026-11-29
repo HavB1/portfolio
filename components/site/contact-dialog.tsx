@@ -14,6 +14,7 @@ import {
 import { Field, FieldLabel } from "@ui-sdk/react/field";
 import { Input } from "@ui-sdk/react/input";
 import { Textarea } from "@ui-sdk/react/textarea";
+import { validateEmailFormat } from "@/lib/email-validation";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -30,10 +31,17 @@ export function ContactDialog({
 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
+  const [emailError, setEmailError] = useState<string | null>(null);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const emailCheck = validateEmailFormat(form.get("email"));
+    if (!emailCheck.valid) {
+      setEmailError(emailCheck.error);
+      return;
+    }
+    setEmailError(null);
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", {
@@ -42,11 +50,19 @@ export function ContactDialog({
         body: JSON.stringify({
           firstName: form.get("firstName"),
           lastName: form.get("lastName"),
-          email: form.get("email"),
+          email: emailCheck.email,
           subject: title,
           message: form.get("message"),
         }),
       });
+      if (res.status === 400) {
+        const body = await res.json().catch(() => null);
+        if (body?.error) {
+          setEmailError(body.error);
+          setStatus("idle");
+          return;
+        }
+      }
       setStatus(res.ok ? "sent" : "error");
     } catch {
       setStatus("error");
@@ -58,7 +74,10 @@ export function ContactDialog({
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (next) setStatus("idle");
+        if (next) {
+          setStatus("idle");
+          setEmailError(null);
+        }
       }}
     >
       <DialogTrigger className={triggerClassName}>{trigger}</DialogTrigger>
@@ -90,7 +109,24 @@ export function ContactDialog({
             </div>
             <Field name="email">
               <FieldLabel>Email</FieldLabel>
-              <Input type="email" autoComplete="email" required />
+              <Input
+                type="email"
+                autoComplete="email"
+                required
+                aria-invalid={!!emailError}
+                aria-describedby={emailError ? "contact-email-error" : undefined}
+                onChange={() => emailError && setEmailError(null)}
+                onBlur={(e) => {
+                  if (!e.currentTarget.value) return;
+                  const check = validateEmailFormat(e.currentTarget.value);
+                  setEmailError(check.valid ? null : check.error);
+                }}
+              />
+              {emailError && (
+                <p id="contact-email-error" role="alert" className="dl-form-error">
+                  {emailError}
+                </p>
+              )}
             </Field>
             <Field name="message">
               <FieldLabel>What are you building?</FieldLabel>
