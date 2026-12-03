@@ -121,7 +121,7 @@ const fr: Dictionary = {
   overview: "Aperçu",
   clock: {
     city: "Montréal",
-    open: "Disponible pour des mandats",
+    open: "Disponible",
     tip: "Heure de l'Est · je réponds dans la journée",
   },
   github: {
