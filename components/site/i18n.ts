@@ -114,7 +114,7 @@ const fr: Dictionary = {
   },
   intro: {
     label: "Dito · développeur full stack",
-    title: "Applis web, SaaS et outils d'IA. Livrés vite, bâtis pour durer.",
+    title: "Des applis web aux outils IA: l'avenir sans raccourci.",
     lede: "De l'idée jusqu'à la mise en ligne, je m'occupe de tout.",
     seeWork: "Voir mes projets",
   },
