@@ -1,6 +1,7 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "@/app/globals.css";
 import { TRPCReactProvider } from "@/trpc/client";
 import { dictionaries, homePath, type Locale } from "./i18n";
@@ -61,6 +62,7 @@ export function RootLayout({
     <html lang={locale === "fr" ? "fr-CA" : "en"} className="scroll-smooth">
       <body className={`${geist.variable} ${geistMono.variable}`}>
         <TRPCReactProvider>{children}</TRPCReactProvider>
+        <Analytics />
       </body>
     </html>
   );
